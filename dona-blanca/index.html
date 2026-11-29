@@ -237,7 +237,7 @@ footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;f
   <h2>Guardar y enviar <button class="ayuda-btn" data-ayuda="ay-guar" aria-label="Ayuda">?</button></h2>
   <div class="ayuda" id="ay-guar">
     Las historias se guardan solas en este aparato, pero si se borra el navegador se podrían perder.
-    Por eso, de vez en cuando toque <b>«Descargar copia»</b> y guarde el archivo (o envíeselo a su hijo).
+    Por eso, de vez en cuando toque <b>«Enviar copia»</b> (o «Descargar copia») y mándesela a su hijo por WhatsApp.
     Con ese mismo archivo, su hijo prepara los guiones y los videos.
   </div>
   <div class="tarjeta"><div class="info"><h3>📦 Copia completa (privada)</h3><p>Todas las historias con los nombres reales. Para guardar de respaldo.</p></div>
@@ -245,7 +245,7 @@ footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;f
   <div class="tarjeta"><div class="info"><h3>🎬 Paquete para el estudio</h3><p>Solo las historias «Listas para video», con los nombres ya cambiados. Esto es lo que se usa para guiones y videos.</p></div>
     <button class="btn principal" id="exp-pub">Descargar paquete</button></div>
   <div class="tarjeta"><div class="info"><h3>📥 Recuperar una copia</h3><p>Carga un archivo de copia. Las historias que ya existen no se duplican.</p></div>
-    <label class="btn claro" style="margin:0;color:inherit">Escoger archivo<input type="file" id="importar" accept=".json,application/json" hidden></label></div>
+    <label class="btn claro" style="margin:0;color:inherit">Escoger archivo<input type="file" id="importar" accept=".json,.txt,application/json,text/plain" hidden></label></div>
 </section>
 </main>
 
@@ -371,7 +371,7 @@ function agregarTexto(t){
 }
 function iniciarMic(){
   if (!SR){ aviso('Este navegador no escucha la voz. Use Google Chrome, o escriba la historia.'); return; }
-  rec = new SR(); rec.lang='es-CO'; rec.continuous=true; rec.interimResults=true;
+  rec = new SR(); rec.lang='es-CO'; rec.continuous=!/Android/i.test(navigator.userAgent); rec.interimResults=true;
   rec.onresult = e=>{
     let parcial='';
     for (let i=e.resultIndex;i<e.results.length;i++){
@@ -474,8 +474,11 @@ function conNombresCambiados(t){
   let r = String(t||'');
   const pares = datos.nombres.filter(n=>n.real && n.ficticio).sort((a,b)=>b.real.length-a.real.length);
   for (const n of pares){
-    const real = n.real.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    r = r.replace(new RegExp('(^|[^\\p{L}])'+real+'(?![\\p{L}])','giu'), (m,a)=>a+n.ficticio);
+    const may = n.real.charAt(0).toUpperCase()+n.real.slice(1);
+    const mayus = n.real.toUpperCase();
+    const formas = [...new Set([n.real, may, mayus])].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    r = r.replace(new RegExp('(^|[^\\p{L}])('+formas.join('|')+')(?![\\p{L}])','gu'),
+      (m,a,b)=>a+(b===mayus && b!==may ? n.ficticio.toUpperCase() : n.ficticio));
   }
   return r;
 }
@@ -508,25 +511,34 @@ function pintarLibro(){
 $('#imprimir').onclick = ()=>{ if(!datos.historias.length){ aviso('Todavía no hay historias para el libro.'); return; } pintarLibro(); window.print(); };
 
 /* ---------- 5. Guardar y enviar ---------- */
+const PUEDE_COMPARTIR = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !!(navigator.canShare && navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}));
+async function enviar(nombre, obj, texto){
+  if (PUEDE_COMPARTIR){
+    const f = new File([JSON.stringify(obj,null,2)], nombre.replace(/\.json$/,'.txt'), {type:'text/plain'});
+    try{ await navigator.share({files:[f], title:nombre, text:texto}); return 'enviado'; }
+    catch(e){ if (e && e.name==='AbortError') return 'cancelado'; }
+  }
+  descargar(nombre, obj); return 'descargado';
+}
 function descargar(nombre, obj){
   const b = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
   const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download=nombre; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
-$('#exp-priv').onclick = ()=>{
+$('#exp-priv').onclick = async ()=>{
   if(!datos.historias.length){ aviso('No hay historias para copiar todavía.'); return; }
-  descargar(`copia-estudios-dona-blanca-${hoy()}.json`, {...datos, tipo:'copia-privada', fecha:hoy()});
-  aviso('✅ Copia descargada. Guárdela en un lugar seguro.');
+  const r = await enviar(`copia-estudios-dona-blanca-${hoy()}.json`, {...datos, tipo:'copia-privada', fecha:hoy()}, 'Copia de mis historias (Estudios Doña Blanca)');
+  if (r==='enviado') aviso('✅ Copia enviada.'); else if (r==='descargado') aviso('✅ Copia descargada. Guárdela en un lugar seguro.');
 };
-$('#exp-pub').onclick = ()=>{
+$('#exp-pub').onclick = async ()=>{
   const listas = datos.historias.filter(h=>h.lista);
   if(!listas.length){ aviso('No hay historias marcadas «Lista para video». Márquelas en el paso 2.'); return; }
   const faltan = datos.nombres.filter(n=>n.real && !n.ficticio).length;
   if (faltan && !confirm(`Hay ${faltan} nombre(s) real(es) sin nombre inventado. ¿Enviar de todas formas?`)) return;
-  descargar(`paquete-estudio-${hoy()}.json`, {tipo:'paquete-estudio', fecha:hoy(),
+  const r = await enviar(`paquete-estudio-${hoy()}.json`, {tipo:'paquete-estudio', fecha:hoy(),
     historias: listas.map(h=>({id:h.id, titulo:conNombresCambiados(h.titulo), tipo:h.tipo, epoca:h.epoca, lugar:conNombresCambiados(h.lugar), texto:conNombresCambiados(h.texto)})),
-    personajes: datos.nombres.filter(n=>n.ficticio).map(n=>n.ficticio)});
-  aviso(`✅ Paquete con ${listas.length} historia(s) descargado, con nombres cambiados.`);
+    personajes: datos.nombres.filter(n=>n.ficticio).map(n=>n.ficticio)}, 'Historias para el estudio (Estudios Doña Blanca)');
+  if (r!=='cancelado') aviso(`✅ Paquete con ${listas.length} historia(s) ${r==='enviado'?'enviado':'descargado'}, con nombres cambiados.`);
 };
 $('#importar').onchange = async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -544,6 +556,7 @@ $('#importar').onchange = async e=>{
 
 /* Arranque */
 marcarMic(false);
+if (PUEDE_COMPARTIR){ $('#exp-priv').textContent='📤 Enviar copia'; $('#exp-pub').textContent='📤 Enviar paquete'; }
 if (!datos.historias.length) $('#ay-contar').classList.add('ver');
 })();
 </script>
