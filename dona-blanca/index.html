@@ -95,6 +95,17 @@ td input{padding:.4rem .6rem}
   .libro{padding:1.2rem 1rem}
   .tarjeta{flex-direction:column}
   .tarjeta>div:last-child{flex-direction:row!important;flex-wrap:wrap;width:100%}
+  /* Nombres en el celular: cada persona en su propia tarjeta, con los nombres completos */
+  table thead{display:none}
+  table,table tbody,table tr,table td{display:block;width:100%}
+  table tr{position:relative;border-bottom:1px solid var(--linea);padding:.7rem .7rem .8rem}
+  table td{padding:0!important;border:0!important}
+  table td:first-child::before{content:"Nombre real";display:block;font-size:.75rem;color:var(--suave)}
+  table td:nth-child(2)::before{content:"Nombre en el libro y videos";display:block;font-size:.75rem;color:var(--suave);margin-top:.5rem;flex-basis:100%}
+  table td:nth-child(2){flex-wrap:wrap}
+  table td:nth-child(2) input{flex:1;min-width:0}
+  table td:first-child input{width:calc(100% - 3.4rem)}
+  table td:last-child{position:absolute;top:1.6rem;right:.7rem;width:auto}
 }
 footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;font-family:system-ui,sans-serif}
 @media print{
@@ -143,7 +154,7 @@ footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;f
     1. Toque el botón verde <b>«Empezar a contar»</b> y hable con calma, como si se lo contara a un nieto.<br>
     2. Lo que usted dice va apareciendo escrito en el cuadro. Si algo quedó mal, puede corregirlo con el teclado.<br>
     3. Cuando termine, toque <b>«Guardar historia»</b>. Se guarda sola en este aparato.<br>
-    Si el micrófono no funciona, también puede escribir directamente en el cuadro.
+    Si el micrófono no funciona, también puede escribir directamente en el cuadro.<br>📖 <a href="https://ingemaqsewing.github.io/dona-blanca/ayuda/">Ver la guía completa con video</a>.
   </div>
   <p class="sub">Cuéntela con sus palabras. Los nombres de las personas se cambian después, en el paso 3.</p>
   <div class="pasos"><span>① Hable o escriba</span><span>② Revise</span><span>③ Guarde</span></div>
@@ -249,7 +260,7 @@ footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;f
 </section>
 </main>
 
-<footer>Estudios Doña Blanca · versión 0.1 de prueba · hecho con cariño por su hijo Edwin</footer>
+<footer><a href="https://ingemaqsewing.github.io/dona-blanca/ayuda/" style="color:var(--vino);font-weight:bold;font-size:1rem">📖 Cómo se usa (guía y video)</a><br>Estudios Doña Blanca · versión 0.1 de prueba · hecho con cariño por su hijo</footer>
 <div class="aviso" id="aviso" role="status"></div>
 
 <script>
@@ -433,10 +444,17 @@ const NO_NOMBRES = new Set(('El La Los Las Un Una Unos Unas Yo Mi Mis Me Nos Nos
   'Cuando Como Pero Entonces Después Antes Luego Ahí Allí Allá Aquí Y O Que Qué Porque Por Para Con Sin En De Del Al Se Le Les Lo Su Sus '+
   'Dios Señor Señora Virgen Jesús Cristo Don Doña Usted Ustedes Todo Todos Toda Todas Había Hay Era Fue Un Al Ya No Sí Si Mamá Papá '+
   'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre Lunes Martes Miércoles Jueves Viernes Sábado Domingo '+
+  'Bueno Pues Ay Ahora Además Finalmente Primero Mire Oiga Hijo Hija Hijos Niños Niñas Gracias Total Claro Bien Así Desde Hasta Mientras Ahí Ojalá Gloria Amén Profe Profesora Maestra Padre Madre Abuela Abuelo Tía Tío '+
   'Navidad Colombia Bogotá Medellín Cali Bucaramanga Santander Tunja Boyacá Barranquilla Cartagena Pereira Manizales Cúcuta Ibagué').split(' '));
-function sugerir(usados){
-  const libres = SUGERIDOS.filter(n=>!usados.includes(n));
-  const lista = libres.length?libres:SUGERIDOS;
+const NOMBRES_COMUNES = new Set('Ana Andrea Ángela Alicia Adriana Alejandra Amparo Aurora Beatriz Blanca Bertha Carmen Carolina Catalina Cecilia Clara Claudia Constanza Cristina Diana Dolores Dora Elena Elvira Emilia Esperanza Esther Eugenia Fanny Gloria Graciela Helena Inés Isabel Josefina Juana Julia Laura Leonor Lilia Liliana Lucía Luisa Luz Lucero Magdalena Margarita María Marina Marta Martha Mercedes Mónica Nelly Nubia Olga Patricia Paula Pilar Raquel Rocío Rosa Rosario Rosalba Rosaura Ruth Sandra Sara Sofía Sonia Stella Susana Teresa Victoria Yolanda Alberto Alfonso Álvaro Andrés Antonio Armando Arturo Aurelio Bernardo Camilo Carlos César Daniel Darío Diego Eduardo Emilio Enrique Ernesto Fabio Felipe Fernando Francisco Gabriel Gerardo Germán Gilberto Gonzalo Guillermo Gustavo Héctor Hernando Hernán Humberto Ignacio Jaime Javier Jesús Joaquín Jorge José Juan Julián Julio Leonardo Luis Manuel Marco Mario Martín Miguel Nicolás Óscar Octavio Orlando Pablo Pedro Rafael Ramiro Ramón Raúl Ricardo Roberto Rodrigo Rubén Samuel Santiago Sergio Tomás Víctor'.split(' '));
+function sugerir(usados, real){
+  // Mujeres y hombres por separado (los nombres de mujer de la lista van primero, terminan en «a», Inés, Consuelo, Amparo...)
+  const MUJ = SUGERIDOS.slice(0,12), HOM = SUGERIDOS.slice(12);
+  const r = String(real||'').trim().toLowerCase();
+  const base = !r ? SUGERIDOS : (/a$|inés$|ines$|luz$|carmen$|isabel$|raquel$|beatriz$|pilar$|sol$|amparo$|consuelo$|rocío$|rocio$/.test(r) ? MUJ : HOM);
+  const reales = datos.nombres.map(x=>(x.real||'').toLowerCase());
+  const libres = base.filter(n=>!usados.includes(n) && !reales.includes(n.toLowerCase()));
+  const lista = libres.length?libres:base.filter(n=>!reales.includes(n.toLowerCase()));
   return lista[Math.floor(Math.random()*lista.length)];
 }
 function pintarNombres(){
@@ -450,7 +468,7 @@ function pintarNombres(){
     </tr>`).join('');
   $('#nombres-vacio').textContent = datos.nombres.length ? '' : 'Todavía no hay nombres. Toque «Buscar nombres en mis historias» o «Agregar un nombre».';
   T.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ datos.nombres[inp.dataset.i][inp.dataset.k]=inp.value.trim(); guardar(); });
-  T.querySelectorAll('[data-dado]').forEach(b=>b.onclick=()=>{ const n=datos.nombres[b.dataset.dado]; n.ficticio=sugerir(datos.nombres.map(x=>x.ficticio)); guardar(); pintarNombres(); });
+  T.querySelectorAll('[data-dado]').forEach(b=>b.onclick=()=>{ const n=datos.nombres[b.dataset.dado]; n.ficticio=sugerir(datos.nombres.map(x=>x.ficticio), n.real); guardar(); pintarNombres(); });
   T.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{ datos.nombres.splice(+b.dataset.quitar,1); guardar(); pintarNombres(); });
 }
 $('#agregar-n').onclick = ()=>{ datos.nombres.push({real:'',ficticio:''}); guardar(); pintarNombres(); $('#tabla-n tr:last-child input').focus(); };
@@ -462,25 +480,33 @@ $('#detectar').onclick = ()=>{
     // Palabras con mayúscula que NO van después de punto (inicio de frase)
     const re = /(?<![.!?¿¡\n]\s*)(?<=\s)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g;
     for (const m of h.texto.matchAll(re)){ const w=m[1]; if(!NO_NOMBRES.has(w) && !ya.has(w.toLowerCase())) conteo[w]=(conteo[w]||0)+1; }
+    // Al empezar la frase y seguido de coma («Tomás, el más pequeño…») también suele ser un nombre
+    const re2 = /(?:^|[.!?¡¿]\s+|\n\s*)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})(?=\s*,)/g;
+    for (const m of h.texto.matchAll(re2)){ const w=m[1]; if(!NO_NOMBRES.has(w) && !ya.has(w.toLowerCase())) conteo[w]=(conteo[w]||0)+1; }
+    // Al empezar la frase: si es un nombre de persona conocido (María, José, Aurelio...) también se toma
+    const re3 = /(?:^|[.!?¡¿]\s+|\n\s*)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g;
+    for (const m of h.texto.matchAll(re3)){ const w=m[1]; if(NOMBRES_COMUNES.has(w) && !ya.has(w.toLowerCase()) && !conteo[w]) conteo[w]=1; }
   }
   const nuevos = Object.keys(conteo).sort((a,b)=>conteo[b]-conteo[a]);
   if (!nuevos.length){ aviso('No encontré nombres nuevos. Puede agregarlos a mano.'); return; }
-  const usados = datos.nombres.map(n=>n.ficticio);
-  nuevos.forEach(w=>{ const f=sugerir(usados); usados.push(f); datos.nombres.push({real:w, ficticio:f}); });
+  const usados = datos.nombres.map(n=>n.ficticio).concat(nuevos);
+  nuevos.forEach(w=>{ const f=sugerir(usados, w); usados.push(f); datos.nombres.push({real:w, ficticio:f}); });
   guardar(); pintarNombres();
   aviso(`Encontré ${nuevos.length} posible${nuevos.length>1?'s':''} nombre${nuevos.length>1?'s':''}. Revise y quite los que no sean personas (por ejemplo, lugares).`);
 };
 function conNombresCambiados(t){
-  let r = String(t||'');
-  const pares = datos.nombres.filter(n=>n.real && n.ficticio).sort((a,b)=>b.real.length-a.real.length);
-  for (const n of pares){
-    const may = n.real.charAt(0).toUpperCase()+n.real.slice(1);
-    const mayus = n.real.toUpperCase();
-    const formas = [...new Set([n.real, may, mayus])].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-    r = r.replace(new RegExp('(^|[^\\p{L}])('+formas.join('|')+')(?![\\p{L}])','gu'),
-      (m,a,b)=>a+(b===mayus && b!==may ? n.ficticio.toUpperCase() : n.ficticio));
+  // Un solo recorrido: así «Tomás→Aurelio» y «Aurelio→Gustavo» no se encadenan.
+  const r = String(t||'');
+  const mapa = new Map();
+  for (const n of datos.nombres.filter(n=>n.real && n.ficticio)){
+    const may = n.real.charAt(0).toUpperCase()+n.real.slice(1), mayus = n.real.toUpperCase();
+    if (!mapa.has(n.real)) mapa.set(n.real, n.ficticio);
+    if (!mapa.has(may)) mapa.set(may, n.ficticio);
+    if (mayus!==may && !mapa.has(mayus)) mapa.set(mayus, n.ficticio.toUpperCase());
   }
-  return r;
+  if (!mapa.size) return r;
+  const formas = [...mapa.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return r.replace(new RegExp('(^|[^\\p{L}])('+formas.join('|')+')(?![\\p{L}])','gu'), (m,a,b)=>a+mapa.get(b));
 }
 
 /* ---------- 4. Libro ---------- */
