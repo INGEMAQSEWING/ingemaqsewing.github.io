@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudios Doña Blanca</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7a2e3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+:root{
+  --fondo:#fbf7f0; --papel:#ffffff; --tinta:#2b2420; --suave:#6f645c;
+  --vino:#7a2e3a; --vino-osc:#5c1f2a; --oro:#b8862f; --linea:#e7dccb;
+  --verde:#2f6b4f; --rojo:#a3302b;
+  --tam:20px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--tam)}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--vino);color:#fff;padding:.7rem 1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+header .marca{display:flex;align-items:center;gap:.6rem;flex:1;min-width:14rem}
+header h1{margin:0;font-size:1.35rem;letter-spacing:.02em;font-weight:normal}
+header h1 b{font-weight:bold}
+.letra{display:flex;gap:.4rem;align-items:center;font-family:system-ui,sans-serif;font-size:.8rem}
+.letra button{background:#fff2;border:1px solid #fff6;color:#fff;border-radius:.5rem;padding:.25rem .7rem;cursor:pointer;min-width:2.6rem}
+nav{display:flex;gap:.4rem;padding:.6rem;background:#f1e8da;border-bottom:1px solid var(--linea);overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;border:2px solid transparent;background:var(--papel);border-radius:.8rem;padding:.55rem .9rem;cursor:pointer;
+  font-family:system-ui,sans-serif;font-size:.85rem;display:flex;align-items:center;gap:.4rem;justify-content:center;white-space:nowrap}
+nav button[aria-selected="true"]{border-color:var(--vino);color:var(--vino);font-weight:bold}
+nav .num{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--vino);color:#fff;font-size:.75rem}
+main{max-width:52rem;margin:0 auto;padding:1rem}
+section{display:none}
+section.activa{display:block}
+h2{font-size:1.3rem;margin:.4rem 0 .2rem;color:var(--vino-osc);display:flex;align-items:center;gap:.5rem}
+.ayuda-btn{width:2rem;height:2rem;border-radius:50%;border:2px solid var(--oro);background:#fff;color:var(--oro);font-weight:bold;cursor:pointer;font-family:system-ui,sans-serif;font-size:.9rem;flex:none}
+.ayuda{display:none;background:#fff8e6;border:1px solid #ecd9a8;border-radius:.8rem;padding:.7rem 1rem;margin:.5rem 0;font-size:.9rem}
+.ayuda.ver{display:block}
+.sub{color:var(--suave);margin:.1rem 0 1rem;font-size:.9rem}
+label{display:block;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--suave);margin:.8rem 0 .25rem}
+input[type=text],select,textarea{width:100%;padding:.6rem .8rem;border:2px solid var(--linea);border-radius:.7rem;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--oro)}
+textarea{min-height:12rem;resize:vertical;line-height:1.6}
+.fila{display:flex;gap:.8rem;flex-wrap:wrap}
+.fila>div{flex:1 1 12rem}
+.btn{border:none;border-radius:.9rem;padding:.75rem 1.2rem;cursor:pointer;font-family:system-ui,sans-serif;font-size:.9rem;
+  display:inline-flex;align-items:center;gap:.5rem;justify-content:center}
+.btn.principal{background:var(--vino);color:#fff}
+.btn.principal:hover{background:var(--vino-osc)}
+.btn.claro{background:#fff;border:2px solid var(--linea)}
+.btn.claro:hover{border-color:var(--oro)}
+.btn.peligro{background:#fff;border:2px solid #e6c3c0;color:var(--rojo)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.acciones{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.mic{width:100%;padding:1.1rem;font-size:1.1rem;border-radius:1.2rem;border:none;cursor:pointer;background:var(--verde);color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:.7rem;font-family:system-ui,sans-serif;margin-top:.6rem}
+.mic.grabando{background:var(--rojo);animation:latido 1.4s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 .6rem #a3302b33}}
+@media (prefers-reduced-motion:reduce){.mic.grabando{animation:none}}
+.escuchando{min-height:1.5rem;color:var(--suave);font-style:italic;margin:.4rem .2rem;font-size:.9rem}
+.aviso{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:.7rem 1.2rem;border-radius:.8rem;
+  font-family:system-ui,sans-serif;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw;text-align:center}
+.aviso.ver{opacity:1}
+.tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:1rem;padding:.9rem 1rem;margin:.7rem 0;display:flex;gap:.8rem;align-items:flex-start}
+.tarjeta .info{flex:1;min-width:0}
+.tarjeta h3{margin:0;font-size:1.05rem}
+.tarjeta p{margin:.25rem 0 0;color:var(--suave);font-size:.85rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.etiqueta{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;padding:.1rem .5rem;border-radius:1rem;background:#f3e6e8;color:var(--vino);margin-right:.3rem}
+.etiqueta.lista{background:#e3f0e8;color:var(--verde)}
+.vacio{text-align:center;color:var(--suave);padding:2rem 1rem;border:2px dashed var(--linea);border-radius:1rem}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:.8rem;overflow:hidden}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--linea);text-align:left;vertical-align:middle}
+th{font-family:system-ui,sans-serif;font-size:.75rem;color:var(--suave);background:#faf4ea}
+td input{padding:.4rem .6rem}
+.libro{background:#fff;border:1px solid var(--linea);border-radius:.4rem;padding:2rem 2.2rem;box-shadow:0 2px 12px #0000000d}
+.libro .portada{text-align:center;padding:2.5rem 0 3rem;border-bottom:1px solid var(--linea);margin-bottom:2rem}
+.libro .portada h1{font-size:2rem;margin:.5rem 0;color:var(--vino-osc)}
+.libro .portada .de{color:var(--suave);font-style:italic}
+.libro h2.cap{display:block;font-size:1.4rem;margin:2.2rem 0 .3rem;color:var(--vino-osc);text-align:center}
+.libro .meta{text-align:center;color:var(--suave);font-size:.8rem;font-family:system-ui,sans-serif;margin-bottom:1rem}
+.libro p{text-indent:1.5em;margin:.4rem 0;text-align:justify}
+.libro ol{padding-left:1.4rem}
+.privado{font-family:system-ui,sans-serif;font-size:.8rem;background:#eef5f0;border:1px solid #cfe3d6;border-radius:.7rem;padding:.6rem .9rem;color:var(--verde)}
+.pasos{display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0 1rem;font-family:system-ui,sans-serif;font-size:.75rem}
+.pasos span{background:#fff;border:1px solid var(--linea);border-radius:2rem;padding:.25rem .7rem}
+@media (max-width:640px){
+  nav{flex-wrap:wrap;overflow-x:visible;position:static}
+  nav button{flex:1 1 45%;white-space:normal;font-size:.75rem;padding:.5rem .4rem;text-align:left;justify-content:flex-start}
+  nav button:last-child{flex-basis:100%;justify-content:center}
+  .libro{padding:1.2rem 1rem}
+  .tarjeta{flex-direction:column}
+  .tarjeta>div:last-child{flex-direction:row!important;flex-wrap:wrap;width:100%}
+}
+footer{text-align:center;color:var(--suave);font-size:.75rem;padding:2rem 1rem;font-family:system-ui,sans-serif}
+@media print{
+  header,nav,.no-imprimir,footer,.aviso{display:none!important}
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  section{display:none!important}
+  #sec-libro{display:block!important}
+  .libro{border:none;box-shadow:none;padding:0}
+  .libro .portada{page-break-after:always;border:none;padding-top:30vh}
+  .libro .indice{page-break-after:always}
+  .libro h2.cap{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="4" y="16" width="40" height="26" rx="3" fill="#fff"/>
+      <path d="M4 10 L42 4 L44 13 L6 19 Z" fill="#b8862f"/>
+      <path d="M11 9 L16 16 M20 7.5 L25 14.5 M29 6 L34 13" stroke="#7a2e3a" stroke-width="2.4"/>
+      <text x="24" y="35" text-anchor="middle" font-family="Georgia" font-size="13" font-weight="bold" fill="#7a2e3a">DB</text>
+    </svg>
+    <h1><b>Estudios</b> Doña Blanca</h1>
+  </div>
+  <div class="letra" aria-label="Tamaño de la letra">
+    Letra <button id="menos" title="Letra más pequeña">A−</button><button id="mas" title="Letra más grande">A+</button>
+  </div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-sec="contar" aria-selected="true"><span class="num">1</span> Contar una historia</button>
+  <button role="tab" data-sec="historias"><span class="num">2</span> Mis historias</button>
+  <button role="tab" data-sec="nombres"><span class="num">3</span> Cambiar nombres</button>
+  <button role="tab" data-sec="libro"><span class="num">4</span> Mi libro</button>
+  <button role="tab" data-sec="guardar"><span class="num">5</span> Guardar y enviar</button>
+</nav>
+
+<main>
+<!-- 1 CONTAR -->
+<section id="sec-contar" class="activa">
+  <h2><span id="titulo-contar">Contar una historia</span> <button class="ayuda-btn" data-ayuda="ay-contar" aria-label="Ayuda">?</button></h2>
+  <div class="ayuda" id="ay-contar">
+    <b>Cómo se hace:</b><br>
+    1. Toque el botón verde <b>«Empezar a contar»</b> y hable con calma, como si se lo contara a un nieto.<br>
+    2. Lo que usted dice va apareciendo escrito en el cuadro. Si algo quedó mal, puede corregirlo con el teclado.<br>
+    3. Cuando termine, toque <b>«Guardar historia»</b>. Se guarda sola en este aparato.<br>
+    Si el micrófono no funciona, también puede escribir directamente en el cuadro.
+  </div>
+  <p class="sub">Cuéntela con sus palabras. Los nombres de las personas se cambian después, en el paso 3.</p>
+  <div class="pasos"><span>① Hable o escriba</span><span>② Revise</span><span>③ Guarde</span></div>
+
+  <label for="h-titulo">Título de la historia (puede ponerlo después)</label>
+  <input type="text" id="h-titulo" placeholder="Ej.: El día que llegué a la escuela del pueblo" maxlength="120">
+
+  <div class="fila">
+    <div>
+      <label for="h-tipo">¿Qué clase de historia es?</label>
+      <select id="h-tipo">
+        <option>Anécdota</option><option>Milagro</option><option>Familia</option>
+        <option>Escuela y alumnos</option><option>Enseñanza de vida</option><option>Otra</option>
+      </select>
+    </div>
+    <div>
+      <label for="h-epoca">¿Cuándo pasó? (año o época)</label>
+      <input type="text" id="h-epoca" placeholder="Ej.: 1975, o cuando era niña" maxlength="60">
+    </div>
+    <div>
+      <label for="h-lugar">¿Dónde pasó?</label>
+      <input type="text" id="h-lugar" placeholder="Ej.: Bucaramanga" maxlength="80">
+    </div>
+  </div>
+
+  <button class="mic" id="mic" type="button"><span id="mic-icono">🎙️</span> <span id="mic-texto">Empezar a contar</span></button>
+  <div class="escuchando" id="escuchando" aria-live="polite"></div>
+
+  <label for="h-texto">La historia</label>
+  <textarea id="h-texto" placeholder="Aquí aparece lo que usted cuenta… o escríbalo aquí."></textarea>
+
+  <div class="acciones">
+    <button class="btn principal" id="guardar-h">💾 Guardar historia</button>
+    <button class="btn claro" id="leer-h">🔊 Escucharla</button>
+    <button class="btn claro" id="nueva-h">➕ Empezar otra</button>
+  </div>
+</section>
+
+<!-- 2 HISTORIAS -->
+<section id="sec-historias">
+  <h2>Mis historias <button class="ayuda-btn" data-ayuda="ay-hist" aria-label="Ayuda">?</button></h2>
+  <div class="ayuda" id="ay-hist">
+    Aquí están todas las historias guardadas. Toque <b>«Abrir»</b> para leerla o corregirla.
+    Cuando una historia esté completa, márquela como <b>«Lista para video»</b>: así su hijo sabe cuáles puede convertir en video o en capítulo del libro.
+  </div>
+  <p class="sub" id="conteo"></p>
+  <div id="lista"></div>
+</section>
+
+<!-- 3 NOMBRES -->
+<section id="sec-nombres">
+  <h2>Cambiar nombres <button class="ayuda-btn" data-ayuda="ay-nom" aria-label="Ayuda">?</button></h2>
+  <div class="ayuda" id="ay-nom">
+    Para cuidar la privacidad, en los videos y en el libro <b>nunca</b> salen los nombres reales.<br>
+    Escriba el nombre real de la persona (como aparece en sus historias) y al lado el nombre inventado.
+    El botón 🎲 sugiere un nombre. Sus historias originales <b>no se modifican</b>: el cambio solo se aplica en el libro y en lo que se envía para los videos.
+  </div>
+  <p class="privado">🔒 Los nombres reales solo quedan en este aparato. En el libro y en los videos se usan los inventados.</p>
+  <div class="acciones">
+    <button class="btn claro" id="detectar">🔎 Buscar nombres en mis historias</button>
+    <button class="btn claro" id="agregar-n">➕ Agregar un nombre</button>
+  </div>
+  <table>
+    <thead><tr><th>Nombre real</th><th>Nombre en el libro y videos</th><th></th></tr></thead>
+    <tbody id="tabla-n"></tbody>
+  </table>
+  <p class="sub" id="nombres-vacio"></p>
+</section>
+
+<!-- 4 LIBRO -->
+<section id="sec-libro">
+  <h2 class="no-imprimir">Mi libro <button class="ayuda-btn" data-ayuda="ay-lib" aria-label="Ayuda">?</button></h2>
+  <div class="ayuda no-imprimir" id="ay-lib">
+    El libro se arma solo con todas sus historias, en el orden que escoja, y con los nombres ya cambiados.
+    Toque <b>«Imprimir o guardar en PDF»</b> y en la ventana que aparece elija la impresora o «Guardar como PDF».
+  </div>
+  <div class="fila no-imprimir">
+    <div><label for="l-titulo">Título del libro</label><input type="text" id="l-titulo" maxlength="100"></div>
+    <div><label for="l-autora">Autora (como quiere que aparezca)</label><input type="text" id="l-autora" maxlength="80"></div>
+    <div><label for="l-orden">Orden de las historias</label>
+      <select id="l-orden"><option value="guardado">Como las fui guardando</option><option value="epoca">Por año o época</option><option value="tipo">Por clase de historia</option></select></div>
+  </div>
+  <div class="acciones no-imprimir">
+    <button class="btn principal" id="imprimir">🖨️ Imprimir o guardar en PDF</button>
+  </div>
+  <div class="libro" id="libro"></div>
+</section>
+
+<!-- 5 GUARDAR -->
+<section id="sec-guardar">
+  <h2>Guardar y enviar <button class="ayuda-btn" data-ayuda="ay-guar" aria-label="Ayuda">?</button></h2>
+  <div class="ayuda" id="ay-guar">
+    Las historias se guardan solas en este aparato, pero si se borra el navegador se podrían perder.
+    Por eso, de vez en cuando toque <b>«Descargar copia»</b> y guarde el archivo (o envíeselo a su hijo).
+    Con ese mismo archivo, su hijo prepara los guiones y los videos.
+  </div>
+  <div class="tarjeta"><div class="info"><h3>📦 Copia completa (privada)</h3><p>Todas las historias con los nombres reales. Para guardar de respaldo.</p></div>
+    <button class="btn principal" id="exp-priv">Descargar copia</button></div>
+  <div class="tarjeta"><div class="info"><h3>🎬 Paquete para el estudio</h3><p>Solo las historias «Listas para video», con los nombres ya cambiados. Esto es lo que se usa para guiones y videos.</p></div>
+    <button class="btn principal" id="exp-pub">Descargar paquete</button></div>
+  <div class="tarjeta"><div class="info"><h3>📥 Recuperar una copia</h3><p>Carga un archivo de copia. Las historias que ya existen no se duplican.</p></div>
+    <label class="btn claro" style="margin:0;color:inherit">Escoger archivo<input type="file" id="importar" accept=".json,application/json" hidden></label></div>
+</section>
+</main>
+
+<footer>Estudios Doña Blanca · versión 0.1 de prueba · hecho con cariño por su hijo Edwin</footer>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const CLAVE = 'estudios-dona-blanca-v1';
+const $ = s => document.querySelector(s);
+const hoy = () => new Date().toISOString().slice(0,10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+let datos = cargar();
+let actual = null;            // id de la historia que se está editando
+function cargar(){
+  try{
+    const d = JSON.parse(localStorage.getItem(CLAVE) || 'null');
+    if (d && Array.isArray(d.historias)) {
+      d.nombres = Array.isArray(d.nombres) ? d.nombres : [];
+      d.libro = d.libro || {};
+      return d;
+    }
+  }catch(e){}
+  return {version:1, historias:[], nombres:[], libro:{titulo:'Lo que la vida me enseñó', autora:'Doña Blanca'}, tam:20};
+}
+function guardar(){
+  try{ localStorage.setItem(CLAVE, JSON.stringify(datos)); return true; }
+  catch(e){ aviso('⚠️ No se pudo guardar en este aparato. Descargue una copia en el paso 5.'); return false; }
+}
+let tAviso;
+function aviso(t){ const a=$('#aviso'); a.textContent=t; a.classList.add('ver'); clearTimeout(tAviso); tAviso=setTimeout(()=>a.classList.remove('ver'),3200); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Tamaño de letra ---------- */
+function aplicarTam(){ document.documentElement.style.setProperty('--tam', datos.tam+'px'); }
+$('#mas').onclick = ()=>{ datos.tam=Math.min(30,(datos.tam||20)+2); aplicarTam(); guardar(); };
+$('#menos').onclick = ()=>{ datos.tam=Math.max(14,(datos.tam||20)-2); aplicarTam(); guardar(); };
+aplicarTam();
+
+/* ---------- Pestañas y ayudas ---------- */
+function irA(sec){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.sec===sec));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('activa', s.id==='sec-'+sec));
+  if (sec==='historias') pintarLista();
+  if (sec==='nombres') pintarNombres();
+  if (sec==='libro') pintarLibro();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(grabando) pararMic(); irA(b.dataset.sec); });
+document.querySelectorAll('.ayuda-btn').forEach(b=>b.onclick=()=>$('#'+b.dataset.ayuda).classList.toggle('ver'));
+
+/* ---------- 1. Contar ---------- */
+const campos = {titulo:'#h-titulo', tipo:'#h-tipo', epoca:'#h-epoca', lugar:'#h-lugar', texto:'#h-texto'};
+let sucio = false;
+Object.values(campos).forEach(s=>$(s).addEventListener('input',()=>{sucio=true;}));
+function limpiarForm(){
+  actual=null; sucio=false;
+  $('#h-titulo').value=''; $('#h-tipo').value='Anécdota'; $('#h-epoca').value=''; $('#h-lugar').value=''; $('#h-texto').value='';
+  $('#titulo-contar').textContent='Contar una historia';
+}
+function abrirHistoria(id){
+  const h = datos.historias.find(x=>x.id===id); if(!h) return;
+  actual=id; sucio=false;
+  for (const k in campos) $(campos[k]).value = h[k] || (k==='tipo'?'Anécdota':'');
+  $('#titulo-contar').textContent='Corregir: '+(h.titulo||'historia sin título');
+  irA('contar');
+}
+function guardarHistoria(){
+  if (grabando) pararMic();
+  const texto = $('#h-texto').value.trim();
+  if (texto.length < 15){ aviso('La historia está vacía o muy corta. Cuéntela o escríbala primero.'); $('#h-texto').focus(); return; }
+  let titulo = $('#h-titulo').value.trim();
+  if (!titulo){ titulo = texto.split(/\s+/).slice(0,6).join(' ').replace(/[.,;:]+$/,'') + '…'; $('#h-titulo').value = titulo; }
+  const base = {titulo, tipo:$('#h-tipo').value, epoca:$('#h-epoca').value.trim(), lugar:$('#h-lugar').value.trim(), texto, modificada:hoy()};
+  if (actual){
+    Object.assign(datos.historias.find(x=>x.id===actual), base);
+  } else {
+    actual = uid();
+    datos.historias.push({id:actual, creada:hoy(), lista:false, ...base});
+  }
+  sucio=false;
+  if (guardar()) aviso('✅ Historia guardada: «'+titulo+'»');
+  $('#titulo-contar').textContent='Corregir: '+titulo;
+}
+$('#guardar-h').onclick = guardarHistoria;
+$('#nueva-h').onclick = ()=>{
+  if (sucio && $('#h-texto').value.trim() && !confirm('Hay cambios sin guardar. ¿Empezar otra historia de todas formas?')) return;
+  if (grabando) pararMic();
+  limpiarForm(); aviso('Listo para una historia nueva.');
+};
+window.addEventListener('beforeunload', e=>{ if(sucio && $('#h-texto').value.trim()){ e.preventDefault(); e.returnValue=''; } });
+
+/* Lectura en voz alta */
+let hablando=false;
+$('#leer-h').onclick = ()=>{
+  if (!('speechSynthesis' in window)){ aviso('Este aparato no puede leer en voz alta.'); return; }
+  if (hablando){ speechSynthesis.cancel(); hablando=false; $('#leer-h').textContent='🔊 Escucharla'; return; }
+  const t = $('#h-texto').value.trim(); if(!t){ aviso('No hay nada escrito todavía.'); return; }
+  const u = new SpeechSynthesisUtterance(t); u.lang='es-CO'; u.rate=.95;
+  const voz = speechSynthesis.getVoices().find(v=>v.lang.startsWith('es')); if (voz) u.voice=voz;
+  u.onend = u.onerror = ()=>{ hablando=false; $('#leer-h').textContent='🔊 Escucharla'; };
+  speechSynthesis.speak(u); hablando=true; $('#leer-h').textContent='⏹️ Parar lectura';
+};
+
+/* Dictado por voz */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, grabando=false, quiereGrabar=false;
+function puntuar(t){
+  // El dictado de Chrome no pone puntos: interpretamos palabras dichas en voz alta.
+  return t.replace(/\s*\bpunto y aparte\b\s*/gi,'.\n\n').replace(/\s*\bnuevo párrafo\b\s*/gi,'\n\n')
+          .replace(/\s*\bpunto y coma\b\s*/gi,'; ').replace(/\s*\bpunto\b\s*/gi,'. ').replace(/\s*\bcoma\b\s*/gi,', ')
+          .replace(/\s*\bsigno de pregunta\b\s*/gi,'? ');
+}
+function capitalizar(t){ return t.replace(/(^|[.!?]\s+|\n\s*)([a-záéíóúñ])/g,(m,a,b)=>a+b.toUpperCase()); }
+function agregarTexto(t){
+  const ta=$('#h-texto'); let v=ta.value;
+  t = puntuar(t.trim()); if(!t) return;
+  if (v && !/[\s\n]$/.test(v)) v+=' ';
+  ta.value = capitalizar(v + t); sucio=true;
+  ta.scrollTop = ta.scrollHeight;
+}
+function iniciarMic(){
+  if (!SR){ aviso('Este navegador no escucha la voz. Use Google Chrome, o escriba la historia.'); return; }
+  rec = new SR(); rec.lang='es-CO'; rec.continuous=true; rec.interimResults=true;
+  rec.onresult = e=>{
+    let parcial='';
+    for (let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if (r.isFinal) agregarTexto(r[0].transcript); else parcial+=r[0].transcript;
+    }
+    $('#escuchando').textContent = parcial ? '… '+parcial : 'Escuchando…';
+  };
+  rec.onerror = e=>{
+    if (e.error==='not-allowed' || e.error==='service-not-allowed'){ quiereGrabar=false; aviso('No hay permiso para usar el micrófono. Tóquelo en el candado de la barra de direcciones y permita el micrófono.'); }
+    else if (e.error==='network'){ quiereGrabar=false; aviso('Para escribir lo que usted dice se necesita internet.'); }
+    else if (e.error==='audio-capture'){ quiereGrabar=false; aviso('No se encontró micrófono en este aparato.'); }
+  };
+  rec.onend = ()=>{ if (quiereGrabar){ try{ rec.start(); return; }catch(_){} } marcarMic(false); };
+  try{ rec.start(); quiereGrabar=true; marcarMic(true); }catch(e){ aviso('No se pudo iniciar el micrófono.'); }
+}
+function pararMic(){ quiereGrabar=false; if(rec) try{ rec.stop(); }catch(_){} marcarMic(false); }
+function marcarMic(on){
+  grabando=on; $('#mic').classList.toggle('grabando',on);
+  $('#mic-icono').textContent = on?'⏸️':'🎙️';
+  $('#mic-texto').textContent = on?'Pausar (estoy escuchando)':($('#h-texto').value.trim()?'Seguir contando':'Empezar a contar');
+  $('#escuchando').textContent = on?'Escuchando… hable con calma. Diga «punto» o «punto y aparte» para separar.':'';
+}
+$('#mic').onclick = ()=> grabando ? pararMic() : iniciarMic();
+
+/* ---------- 2. Lista ---------- */
+function pintarLista(){
+  const L=$('#lista'); const hs=datos.historias;
+  const listas = hs.filter(h=>h.lista).length;
+  $('#conteo').textContent = hs.length ? `Tiene ${hs.length} historia${hs.length>1?'s':''}; ${listas} lista${listas!==1?'s':''} para video.` : '';
+  if (!hs.length){ L.innerHTML='<div class="vacio">Todavía no hay historias.<br>Vaya al paso <b>1. Contar una historia</b> para guardar la primera.</div>'; return; }
+  L.innerHTML = hs.map(h=>`
+    <div class="tarjeta">
+      <div class="info">
+        <h3>${esc(h.titulo)}</h3>
+        <div><span class="etiqueta">${esc(h.tipo)}</span>${h.epoca?`<span class="etiqueta">${esc(h.epoca)}</span>`:''}${h.lista?'<span class="etiqueta lista">✔ Lista para video</span>':''}</div>
+        <p>${esc(h.texto)}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.4rem">
+        <button class="btn claro" data-abrir="${h.id}">Abrir</button>
+        <button class="btn claro" data-lista="${h.id}">${h.lista?'Quitar de video':'Lista para video'}</button>
+        <button class="btn peligro" data-borrar="${h.id}">Borrar</button>
+      </div>
+    </div>`).join('');
+  L.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>abrirHistoria(b.dataset.abrir));
+  L.querySelectorAll('[data-lista]').forEach(b=>b.onclick=()=>{ const h=datos.historias.find(x=>x.id===b.dataset.lista); h.lista=!h.lista; guardar(); pintarLista(); });
+  L.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=()=>{
+    const h=datos.historias.find(x=>x.id===b.dataset.borrar);
+    if (!confirm('¿Seguro que quiere borrar «'+h.titulo+'»? No se puede recuperar (salvo que tenga una copia descargada).')) return;
+    datos.historias=datos.historias.filter(x=>x.id!==h.id); if(actual===h.id) limpiarForm();
+    guardar(); pintarLista(); aviso('Historia borrada.');
+  });
+}
+
+/* ---------- 3. Nombres ---------- */
+const SUGERIDOS = ['Rosaura','Leonor','Graciela','Esperanza','Mercedes','Inés','Amparo','Consuelo','Teresa','Marina','Alba','Lucía',
+  'Aurelio','Ernesto','Gustavo','Rodrigo','Hernando','Fabio','Octavio','Julián','Ramiro','Tomás','Álvaro','Gilberto'];
+const NO_NOMBRES = new Set(('El La Los Las Un Una Unos Unas Yo Mi Mis Me Nos Nosotros Ella Él Ellos Ellas Ese Esa Eso Este Esta Esto Aquel Aquella '+
+  'Cuando Como Pero Entonces Después Antes Luego Ahí Allí Allá Aquí Y O Que Qué Porque Por Para Con Sin En De Del Al Se Le Les Lo Su Sus '+
+  'Dios Señor Señora Virgen Jesús Cristo Don Doña Usted Ustedes Todo Todos Toda Todas Había Hay Era Fue Un Al Ya No Sí Si Mamá Papá '+
+  'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre Lunes Martes Miércoles Jueves Viernes Sábado Domingo '+
+  'Navidad Colombia Bogotá Medellín Cali Bucaramanga Santander Tunja Boyacá Barranquilla Cartagena Pereira Manizales Cúcuta Ibagué').split(' '));
+function sugerir(usados){
+  const libres = SUGERIDOS.filter(n=>!usados.includes(n));
+  const lista = libres.length?libres:SUGERIDOS;
+  return lista[Math.floor(Math.random()*lista.length)];
+}
+function pintarNombres(){
+  const T=$('#tabla-n');
+  T.innerHTML = datos.nombres.map((n,i)=>`
+    <tr>
+      <td><input type="text" data-i="${i}" data-k="real" value="${esc(n.real)}" placeholder="Ej.: Carmen" aria-label="Nombre real"></td>
+      <td style="display:flex;gap:.4rem"><input type="text" data-i="${i}" data-k="ficticio" value="${esc(n.ficticio)}" placeholder="Ej.: Rosaura" aria-label="Nombre inventado">
+        <button class="btn claro" data-dado="${i}" title="Sugerir un nombre" style="padding:.4rem .7rem">🎲</button></td>
+      <td><button class="btn peligro" data-quitar="${i}" style="padding:.4rem .7rem" title="Quitar">✕</button></td>
+    </tr>`).join('');
+  $('#nombres-vacio').textContent = datos.nombres.length ? '' : 'Todavía no hay nombres. Toque «Buscar nombres en mis historias» o «Agregar un nombre».';
+  T.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ datos.nombres[inp.dataset.i][inp.dataset.k]=inp.value.trim(); guardar(); });
+  T.querySelectorAll('[data-dado]').forEach(b=>b.onclick=()=>{ const n=datos.nombres[b.dataset.dado]; n.ficticio=sugerir(datos.nombres.map(x=>x.ficticio)); guardar(); pintarNombres(); });
+  T.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{ datos.nombres.splice(+b.dataset.quitar,1); guardar(); pintarNombres(); });
+}
+$('#agregar-n').onclick = ()=>{ datos.nombres.push({real:'',ficticio:''}); guardar(); pintarNombres(); $('#tabla-n tr:last-child input').focus(); };
+$('#detectar').onclick = ()=>{
+  if (!datos.historias.length){ aviso('Primero guarde alguna historia.'); return; }
+  const ya = new Set(datos.nombres.map(n=>n.real.toLowerCase()));
+  const conteo = {};
+  for (const h of datos.historias){
+    // Palabras con mayúscula que NO van después de punto (inicio de frase)
+    const re = /(?<![.!?¿¡\n]\s*)(?<=\s)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g;
+    for (const m of h.texto.matchAll(re)){ const w=m[1]; if(!NO_NOMBRES.has(w) && !ya.has(w.toLowerCase())) conteo[w]=(conteo[w]||0)+1; }
+  }
+  const nuevos = Object.keys(conteo).sort((a,b)=>conteo[b]-conteo[a]);
+  if (!nuevos.length){ aviso('No encontré nombres nuevos. Puede agregarlos a mano.'); return; }
+  const usados = datos.nombres.map(n=>n.ficticio);
+  nuevos.forEach(w=>{ const f=sugerir(usados); usados.push(f); datos.nombres.push({real:w, ficticio:f}); });
+  guardar(); pintarNombres();
+  aviso(`Encontré ${nuevos.length} posible${nuevos.length>1?'s':''} nombre${nuevos.length>1?'s':''}. Revise y quite los que no sean personas (por ejemplo, lugares).`);
+};
+function conNombresCambiados(t){
+  let r = String(t||'');
+  const pares = datos.nombres.filter(n=>n.real && n.ficticio).sort((a,b)=>b.real.length-a.real.length);
+  for (const n of pares){
+    const real = n.real.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    r = r.replace(new RegExp('(^|[^\\p{L}])'+real+'(?![\\p{L}])','giu'), (m,a)=>a+n.ficticio);
+  }
+  return r;
+}
+
+/* ---------- 4. Libro ---------- */
+$('#l-titulo').value = datos.libro.titulo || '';
+$('#l-autora').value = datos.libro.autora || '';
+$('#l-orden').value = datos.libro.orden || 'guardado';
+['#l-titulo','#l-autora','#l-orden'].forEach(s=>$(s).addEventListener('input',()=>{
+  datos.libro={titulo:$('#l-titulo').value.trim(), autora:$('#l-autora').value.trim(), orden:$('#l-orden').value}; guardar(); pintarLibro();
+}));
+function anioDe(h){ const m=String(h.epoca||'').match(/\d{4}/); return m?+m[0]:9999; }
+function pintarLibro(){
+  let hs=[...datos.historias];
+  const orden=datos.libro.orden||'guardado';
+  if (orden==='epoca') hs.sort((a,b)=>anioDe(a)-anioDe(b));
+  if (orden==='tipo') hs.sort((a,b)=>a.tipo.localeCompare(b.tipo,'es'));
+  const titulo = datos.libro.titulo || 'Mis memorias', autora = datos.libro.autora || '';
+  if (!hs.length){ $('#libro').innerHTML='<div class="vacio">El libro aparecerá aquí cuando guarde su primera historia.</div>'; return; }
+  const parrafos = t => conNombresCambiados(t).split(/\n\s*\n|\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
+  $('#libro').innerHTML = `
+    <div class="portada"><div class="de">Estudios Doña Blanca presenta</div><h1>${esc(titulo)}</h1>${autora?`<div class="de">por ${esc(autora)}</div>`:''}</div>
+    <div class="indice"><h2 class="cap" style="page-break-before:auto;margin-top:0">Índice</h2>
+      <ol>${hs.map(h=>`<li>${esc(conNombresCambiados(h.titulo))}</li>`).join('')}</ol></div>
+    ${hs.map((h,i)=>`
+      <h2 class="cap">${i+1}. ${esc(conNombresCambiados(h.titulo))}</h2>
+      <div class="meta">${[h.tipo,h.epoca,conNombresCambiados(h.lugar)].filter(Boolean).map(esc).join(' · ')}</div>
+      ${parrafos(h.texto)}`).join('')}`;
+}
+$('#imprimir').onclick = ()=>{ if(!datos.historias.length){ aviso('Todavía no hay historias para el libro.'); return; } pintarLibro(); window.print(); };
+
+/* ---------- 5. Guardar y enviar ---------- */
+function descargar(nombre, obj){
+  const b = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download=nombre; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+$('#exp-priv').onclick = ()=>{
+  if(!datos.historias.length){ aviso('No hay historias para copiar todavía.'); return; }
+  descargar(`copia-estudios-dona-blanca-${hoy()}.json`, {...datos, tipo:'copia-privada', fecha:hoy()});
+  aviso('✅ Copia descargada. Guárdela en un lugar seguro.');
+};
+$('#exp-pub').onclick = ()=>{
+  const listas = datos.historias.filter(h=>h.lista);
+  if(!listas.length){ aviso('No hay historias marcadas «Lista para video». Márquelas en el paso 2.'); return; }
+  const faltan = datos.nombres.filter(n=>n.real && !n.ficticio).length;
+  if (faltan && !confirm(`Hay ${faltan} nombre(s) real(es) sin nombre inventado. ¿Enviar de todas formas?`)) return;
+  descargar(`paquete-estudio-${hoy()}.json`, {tipo:'paquete-estudio', fecha:hoy(),
+    historias: listas.map(h=>({id:h.id, titulo:conNombresCambiados(h.titulo), tipo:h.tipo, epoca:h.epoca, lugar:conNombresCambiados(h.lugar), texto:conNombresCambiados(h.texto)})),
+    personajes: datos.nombres.filter(n=>n.ficticio).map(n=>n.ficticio)});
+  aviso(`✅ Paquete con ${listas.length} historia(s) descargado, con nombres cambiados.`);
+};
+$('#importar').onchange = async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.historias)) throw 0;
+    if (d.tipo==='paquete-estudio'){ aviso('Ese archivo es un paquete para el estudio, no una copia. Escoja el archivo «copia-…».'); return; }
+    const ids = new Set(datos.historias.map(h=>h.id)); let n=0;
+    d.historias.forEach(h=>{ if(h && h.id && typeof h.texto==='string' && !ids.has(h.id)){ datos.historias.push(h); n++; } });
+    const reales = new Set(datos.nombres.map(x=>x.real.toLowerCase()));
+    (d.nombres||[]).forEach(x=>{ if(x && x.real && !reales.has(x.real.toLowerCase())) datos.nombres.push({real:x.real, ficticio:x.ficticio||''}); });
+    guardar(); aviso(n?`✅ Se recuperaron ${n} historia(s).`:'Esas historias ya estaban todas aquí.');
+  }catch(_){ aviso('Ese archivo no es una copia de Estudios Doña Blanca.'); }
+};
+
+/* Arranque */
+marcarMic(false);
+if (!datos.historias.length) $('#ay-contar').classList.add('ver');
+})();
+</script>
+</body>
+</html>
