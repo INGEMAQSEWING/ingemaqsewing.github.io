@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DuctusMotion · Calculadora de motores, drivers y fuente</title>
+<meta name="description" content="DuctusMotion: calcule la fuente, los pasos por milímetro, los micropasos, los cables y los fusibles para motores NEMA con drivers TB6600 y TB6560. Semáforo que avisa si algo está mal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f3ee; --papel: #ffffff; --tinta: #1d1d1b; --suave: #5b5a55; --linea: #d9d6cc; --amarillo: #f2b705;
+  --verde: #1f8a3b; --ambar: #b77900; --rojo: #c0261b;
+  --f-titulo: "Barlow Condensed", "Arial Narrow", sans-serif; --f-texto: "Barlow", "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #151513; --papel: #1f1f1c; --tinta: #ecebe6; --suave: #a9a79f; --linea: #36352f; --verde: #4cc46d; --ambar: #f2b705; --rojo: #ff6b5e; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tinta); font-family: var(--f-texto); font-size: 17px; line-height: 1.5; }
+.ancho { max-width: 1150px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+header { border-bottom: 3px solid var(--tinta); background: var(--papel); }
+header .ancho { padding-block: 26px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.logo { width: 58px; height: 58px; background: var(--amarillo); color: #1d1d1b; border: 3px solid #1d1d1b; display: grid; place-items: center; font: 700 15px var(--f-titulo); flex: none; }
+h1 { font: 700 clamp(32px, 6vw, 48px)/1 var(--f-titulo); margin: 0; }
+.sub { margin: 6px 0 0; color: var(--suave); max-width: 60ch; }
+main { padding-block: 22px 56px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+.caja { background: var(--papel); border: 2px solid var(--tinta); padding: 16px 18px; min-width: 0; }
+.caja + .caja { margin-top: 18px; }
+h2 { font: 700 26px/1.1 var(--f-titulo); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 30px; height: 10px; flex: none; background: repeating-linear-gradient(-45deg, var(--amarillo) 0 6px, var(--tinta) 6px 12px); }
+h3 { font: 700 20px var(--f-titulo); margin: 16px 0 6px; }
+label { display: block; font-weight: 600; margin-top: 10px; }
+.ayuda { font-weight: 400; color: var(--suave); font-size: 14px; display: block; }
+input, select { width: 100%; font: inherit; padding: 8px 10px; border: 2px solid var(--linea); background: var(--bg); color: var(--tinta); border-radius: 0; margin-top: 3px; }
+input:focus, select:focus { outline: none; border-color: var(--amarillo); }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fila3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+button { font: 600 16px var(--f-texto); padding: 10px 14px; border: 2px solid var(--tinta); background: var(--amarillo); color: #1d1d1b; cursor: pointer; margin-top: 14px; }
+button.sec { background: transparent; color: var(--tinta); }
+.semaforo { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.semaforo li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 8px 10px; border-left: 5px solid var(--linea); background: var(--bg); }
+.semaforo li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; margin-top: 4px; }
+.semaforo li.rojo { border-color: var(--rojo); } .semaforo li.rojo::before { background: var(--rojo); }
+.semaforo li.amarillo { border-color: var(--ambar); } .semaforo li.amarillo::before { background: var(--ambar); }
+.semaforo li.verde { border-color: var(--verde); } .semaforo li.verde::before { background: var(--verde); }
+.resumen { font: 700 22px var(--f-titulo); margin: 0 0 10px; }
+.resumen.rojo { color: var(--rojo); } .resumen.amarillo { color: var(--ambar); } .resumen.verde { color: var(--verde); }
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-weight: 600; color: var(--suave); width: 42%; }
+td b { font-size: 17px; }
+.cuenta { display: block; color: var(--suave); font-size: 13.5px; }
+.aviso { border: 2px solid var(--rojo); padding: 10px 12px; margin-top: 14px; font-size: 15px; }
+details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; }
+footer { border-top: 3px solid var(--tinta); padding-block: 18px 30px; color: var(--suave); font-size: 14px; }
+.oculto { display: none; }
+@media print { header, .caja.entrada, button, footer { display: none; } main { display: block; } .caja { border: 1px solid #000; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <span class="logo" aria-hidden="true">MOTION</span>
+    <div>
+      <h1>DuctusMotion</h1>
+      <p class="sub">Calculadora de motores paso a paso, drivers TB6600 / TB6560 y fuente. Escriba los datos de su máquina y el semáforo le dice si la combinación funciona.</p>
+    </div>
+  </div>
+</header>
+
+<main class="ancho">
+  <div>
+    <section class="caja entrada" aria-labelledby="t-datos">
+      <h2 id="t-datos">Datos de la máquina</h2>
+      <button type="button" id="btn-ref" class="sec" style="margin-top:0">Cargar configuración de referencia (mesa de plasma)</button>
+
+      <h3>1. Motores</h3>
+      <label>Modelo del motor
+        <span class="ayuda">Si no aparece el suyo, escoja «Otro» y copie los datos de la etiqueta.</span>
+        <select id="motor"></select>
+      </label>
+      <div class="fila3">
+        <label>Amperios
+          <input id="m-a" inputmode="decimal"></label>
+        <label>mH
+          <span class="ayuda">inductancia</span>
+          <input id="m-l" inputmode="decimal"></label>
+        <label>Nm
+          <span class="ayuda">fuerza</span>
+          <input id="m-t" inputmode="decimal"></label>
+      </div>
+      <label>¿Cuántos motores hay en total?
+        <span class="ayuda">Mesa de plasma típica: 3 (X, Y1 y Y2).</span>
+        <input id="n-mot" inputmode="numeric" value="3"></label>
+
+      <h3>2. Drivers</h3>
+      <label>Tipo de driver
+        <select id="driver">
+          <option value="TB6600">TB6600 (hasta 4 A, 9–42 V)</option>
+          <option value="TB6560">TB6560 (hasta 3 A, 10–34 V)</option>
+          <option value="MIXTO">Mezclados: TB6600 y TB6560 en la misma fuente</option>
+        </select></label>
+      <div class="fila">
+        <label>Corriente en el driver (A)
+          <span class="ayuda">la que pone en los interruptores</span>
+          <input id="d-a" inputmode="decimal"></label>
+        <label>Micropasos
+          <select id="micro">
+            <option>1</option><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option>
+          </select></label>
+      </div>
+
+      <h3>3. Fuente</h3>
+      <div class="fila">
+        <label>Voltaje (V)
+          <select id="volt"><option>12</option><option selected>24</option><option>36</option><option>48</option></select></label>
+        <label>Amperios de la fuente
+          <span class="ayuda">déjelo vacío y se la sugerimos</span>
+          <input id="f-a" inputmode="decimal"></label>
+      </div>
+
+      <h3>4. Transmisión</h3>
+      <label>¿Cómo mueve el motor la máquina?
+        <select id="trans">
+          <option value="cremallera">Piñón y cremallera</option>
+          <option value="correa">Correa dentada (GT2, HTD…)</option>
+          <option value="tornillo">Tornillo</option>
+        </select></label>
+      <div id="g-crem" class="fila3">
+        <label>Módulo <input id="c-mod" inputmode="decimal" value="1"></label>
+        <label>Dientes piñón <input id="c-z" inputmode="numeric" value="20"></label>
+        <label>Reducción <span class="ayuda">1 = directo</span><input id="c-red" inputmode="decimal" value="1"></label>
+      </div>
+      <div id="g-corr" class="fila3 oculto">
+        <label>Paso correa (mm) <input id="b-paso" inputmode="decimal" value="2"></label>
+        <label>Dientes polea <input id="b-z" inputmode="numeric" value="20"></label>
+        <label>Reducción <input id="b-red" inputmode="decimal" value="1"></label>
+      </div>
+      <div id="g-torn" class="fila3 oculto">
+        <label>Paso (mm) <input id="t-paso" inputmode="decimal" value="5"></label>
+        <label>Entradas <input id="t-ent" inputmode="numeric" value="1"></label>
+        <label>Reducción <input id="t-red" inputmode="decimal" value="1"></label>
+      </div>
+
+      <h3>5. Velocidad y cables</h3>
+      <div class="fila">
+        <label>Velocidad máxima (m/min)
+          <span class="ayuda">movimiento rápido, no de corte</span>
+          <input id="vel" inputmode="decimal" value="10"></label>
+        <label>Controlador
+          <select id="ctrl">
+            <option value="25000">Mach3 por puerto paralelo (25 kHz)</option>
+            <option value="100000">UC100 / tarjeta USB (100 kHz)</option>
+            <option value="30000">GRBL Arduino (30 kHz)</option>
+          </select></label>
+      </div>
+      <div class="fila">
+        <label>Cable fuente → drivers (m) <input id="l-f" inputmode="decimal" value="1.5"></label>
+        <label>Cable driver → motor más lejano (m) <input id="l-m" inputmode="decimal" value="4"></label>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="caja" aria-labelledby="t-sem" aria-live="polite">
+      <h2 id="t-sem">Semáforo</h2>
+      <p id="resumen" class="resumen"></p>
+      <ul id="semaforo" class="semaforo"></ul>
+    </section>
+
+    <section class="caja" aria-labelledby="t-res">
+      <h2 id="t-res">Resultados</h2>
+      <table><tbody id="tabla"></tbody></table>
+      <h3>Micropasos: suavidad contra fuerza</h3>
+      <table><tbody id="tabla-micro"></tbody></table>
+      <p class="ayuda">Más micropasos hacen el movimiento más suave, pero cada micropaso tiene menos fuerza: no dan más precisión real. Para cremallera, 4 u 8 es lo normal.</p>
+      <div class="aviso"><b>⚠ Seguridad.</b> El lado de 120 V lo debe revisar un electricista con matrícula (RETIE y NTC 2050). El plasma tiene voltaje mortal: la tierra de la mesa y la parada de emergencia son obligatorias. Desconecte la fuente antes de mover cables de los motores: conectar o soltar un motor con el driver encendido quema el driver.</div>
+      <button type="button" onclick="window.print()">Imprimir hoja de resultados</button>
+      <details>
+        <summary>¿De dónde salen las cuentas?</summary>
+        <ul class="ayuda">
+          <li>Fuente: 2/3 de la corriente de todos los motores + 0,5 A de la electrónica, con 30 % de margen (LinuxCNC / Gecko).</li>
+          <li>Voltaje ideal del motor: hasta 32 × √(mH) (regla de Gecko Drive).</li>
+          <li>Velocidad máxima ideal: V / (2 × L × I × 200) vueltas por segundo.</li>
+          <li>Pasos por mm (cremallera): 200 × micropasos × reducción / (π × módulo × dientes).</li>
+          <li>Fuerza de cada micropaso: sen(90° / micropasos).</li>
+          <li>TB6600: 9–42 V, 0,5–4 A (ficha DFRobot). TB6560: 10–35 V en las placas, pero el chip aguanta solo 34 V (hoja de Toshiba).</li>
+          <li>Caída en el cable: 2 × largo × corriente × resistencia por metro; se acepta hasta 3 %.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="ancho"><a href="../">← Todas las calculadoras del taller</a> · DuctusMotion · parte de <a href="../../openductus/">OpenDuctus</a> · gratis. Los resultados son una guía: confirme con la ficha de sus piezas y pruebe en la máquina.</div>
+</footer>
+
+<script>
+/* ===== CALCULO (funciones puras; se prueban aparte) ===== */
+const MOTORES = {
+  '23HS22-2804S': { nombre: 'NEMA 23 · 23HS22-2804S (2,8 A, 1,26 Nm)', a: 2.8, l: 2.5, t: 1.26 },
+  '23HS30-3004S': { nombre: 'NEMA 23 · 76 mm (3 A, 1,9 Nm)', a: 3.0, l: 3.0, t: 1.9 },
+  '17HS19-2004S': { nombre: 'NEMA 17 · 17HS19-2004S (2 A, 0,59 Nm)', a: 2.0, l: 3.0, t: 0.59 },
+  '17HS4401':     { nombre: 'NEMA 17 · 17HS4401 (1,7 A, 0,40 Nm)', a: 1.7, l: 2.8, t: 0.40 },
+  'otro':         { nombre: 'Otro (escribir datos)', a: null, l: null, t: null }
+};
+const DRIVERS = {
+  TB6600: { vmin: 9, vmax: 42, amax: 4.0, micro: [1, 2, 4, 8, 16, 32], caliente: 2.5 },
+  TB6560: { vmin: 10, vmax: 34, amax: 3.0, micro: [1, 2, 8, 16], caliente: 2.5 }
+};
+const FUENTES = [ // Mean Well LRS (amperios de salida)
+  { v: 12, a: 8.5, n: 'LRS-100-12' }, { v: 12, a: 12.5, n: 'LRS-150-12' }, { v: 12, a: 29, n: 'LRS-350-12' },
+  { v: 24, a: 6.5, n: 'LRS-150-24' }, { v: 24, a: 8.8, n: 'LRS-200-24' }, { v: 24, a: 14.6, n: 'LRS-350-24' },
+  { v: 36, a: 4.3, n: 'LRS-150-36' }, { v: 36, a: 5.9, n: 'LRS-200-36' }, { v: 36, a: 9.7, n: 'LRS-350-36' },
+  { v: 48, a: 3.3, n: 'LRS-150-48' }, { v: 48, a: 4.4, n: 'LRS-200-48' }, { v: 48, a: 7.3, n: 'LRS-350-48' }
+];
+const CABLES = [ // AWG, mm², amperios (cableado interno, conservador), ohm por km
+  { awg: 22, mm2: 0.33, a: 3, r: 52.9 }, { awg: 20, mm2: 0.52, a: 5, r: 33.3 }, { awg: 18, mm2: 0.82, a: 7, r: 20.9 },
+  { awg: 16, mm2: 1.31, a: 10, r: 13.2 }, { awg: 14, mm2: 2.08, a: 15, r: 8.28 }, { awg: 12, mm2: 3.31, a: 20, r: 5.21 },
+  { awg: 10, mm2: 5.26, a: 30, r: 3.28 }
+];
+
+function num(s) {
+  if (s === null || s === undefined) return NaN;
+  const t = String(s).trim().replace(/\s/g, '').replace(',', '.');
+  if (t === '' || !/^-?\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+
+function cableQueAguanta(I, largo, V) {
+  for (const c of CABLES) {
+    const caida = 2 * largo * I * c.r / 1000;
+    if (c.a >= I && caida <= 0.03 * V) return { ...c, caida };
+  }
+  const c = CABLES[CABLES.length - 1];
+  return { ...c, caida: 2 * largo * I * c.r / 1000 };
+}
+
+function calcular(d) {
+  const msg = []; // {nivel:'rojo'|'amarillo'|'verde', texto}
+  const r = {};
+  const add = (nivel, texto) => msg.push({ nivel, texto: texto.replace(/(\d)\.(\d)/g, '$1,$2') });
+
+  // --- validar entradas
+  const faltan = [];
+  for (const [k, nombre] of [['mA', 'amperios del motor'], ['mL', 'inductancia (mH) del motor'], ['nMot', 'número de motores'], ['dA', 'corriente del driver'], ['V', 'voltaje'], ['vel', 'velocidad'], ['lF', 'largo del cable de la fuente'], ['lM', 'largo del cable del motor']]) {
+    if (!(d[k] > 0)) faltan.push(nombre);
+  }
+  if (d.trans === 'cremallera' && !(d.cMod > 0 && d.cZ > 0 && d.cRed > 0)) faltan.push('módulo, dientes y reducción del piñón');
+  if (d.trans === 'correa' && !(d.bPaso > 0 && d.bZ > 0 && d.bRed > 0)) faltan.push('paso, dientes y reducción de la correa');
+  if (d.trans === 'tornillo' && !(d.tPaso > 0 && d.tEnt > 0 && d.tRed > 0)) faltan.push('paso, entradas y reducción del tornillo');
+  if (faltan.length) {
+    add('rojo', 'Faltan datos o hay letras donde van números: ' + faltan.join(', ') + '.');
+    return { msg, r, nivel: 'rojo' };
+  }
+  if (!Number.isInteger(d.nMot) || d.nMot > 12) { add('rojo', 'El número de motores debe ser un número entero entre 1 y 12.'); return { msg, r, nivel: 'rojo' }; }
+
+  const tipos = d.driver === 'MIXTO' ? ['TB6600', 'TB6560'] : [d.driver];
+  const V = d.V, mic = d.micro;
+
+  // --- voltaje contra drivers
+  for (const t of tipos) {
+    const D = DRIVERS[t];
+    if (V > D.vmax) add('rojo', `${t}: la fuente de ${V} V pasa el máximo de ${D.vmax} V. Se quema el driver. ` + (t === 'TB6560' ? 'Use fuente de 24 V.' : 'Use fuente de 36 V o menos.'));
+    else if (V > 0.9 * D.vmax) add('amarillo', `${t}: ${V} V está muy cerca del máximo (${D.vmax} V). Cuando el motor frena, el voltaje sube; deje al menos 10 % de margen.`);
+    else if (V < D.vmin) add('rojo', `${t}: ${V} V es menos del mínimo (${D.vmin} V). El driver no arranca bien.`);
+    else add('verde', `${t}: ${V} V está dentro de lo que aguanta (${D.vmin}–${D.vmax} V).`);
+    if (d.dA > D.amax) add('rojo', `${t}: no da ${d.dA} A; su máximo es ${D.amax} A.`);
+    else if (d.dA > D.caliente) add('amarillo', `${t} a ${d.dA} A se calienta: ponga disipador y ventilador, o baje a ${D.caliente} A.`);
+    if (!D.micro.includes(mic)) add('rojo', `${t} no tiene ${mic} micropasos. Opciones: ${D.micro.join(', ')}.`);
+    else if (t === 'TB6600' && mic === 32) add('amarillo', 'TB6600 con 1/32: el chip TB6600 original llega a 1/16; si su placa dice 1/32 probablemente trae otro chip. Pruebe con cuidado.');
+  }
+  if (d.driver === 'MIXTO') add('amarillo', 'Drivers mezclados en una sola fuente: manda el más débil. El TB6560 no aguanta más de 34 V, así que la fuente común debe ser de 24 V.');
+
+  // --- corriente del driver contra motor
+  if (d.dA > d.mA * 1.05) add('rojo', `El driver está en ${d.dA} A y el motor es de ${d.mA} A: el motor se recalienta. Ponga el driver en ${d.mA} A o menos.`);
+  else if (d.dA < d.mA * 0.6) add('amarillo', `El driver está en ${d.dA} A y el motor aguanta ${d.mA} A: el motor tendrá poca fuerza.`);
+  else add('verde', `Corriente del driver (${d.dA} A) bien para un motor de ${d.mA} A.`);
+
+  // --- voltaje contra motor (regla 32 raiz L)
+  const vIdeal = 32 * Math.sqrt(d.mL);
+  r.vIdeal = vIdeal;
+  if (V > vIdeal * 1.1) add('amarillo', `Para este motor el voltaje ideal es hasta ${vIdeal.toFixed(0)} V; con ${V} V el motor se calienta más.`);
+
+  // --- fuente
+  const Imot = d.dA * d.nMot;
+  const Inec = (2 / 3) * Imot + 0.5;
+  const Imarg = Inec * 1.3;
+  r.Inec = Inec; r.Imarg = Imarg; r.W = Imarg * V;
+  const sug = FUENTES.filter(f => f.v === V && f.a >= Imarg).sort((a, b) => a.a - b.a)[0] || null;
+  r.fuenteSug = sug;
+  if (d.fA > 0) {
+    if (d.fA < Inec) add('rojo', `La fuente de ${d.fA} A no alcanza: se necesitan ${Inec.toFixed(1)} A (sin margen).`);
+    else if (d.fA < Imarg) add('amarillo', `La fuente de ${d.fA} A alcanza justa: lo recomendado es ${Imarg.toFixed(1)} A (con 30 % de margen).`);
+    else add('verde', `La fuente de ${d.fA} A alcanza (se piden ${Imarg.toFixed(1)} A con margen).`);
+  } else if (!sug) add('amarillo', `No hay una fuente Mean Well LRS de ${V} V con ${Imarg.toFixed(1)} A: use dos fuentes o una más grande.`);
+
+  // --- transmision -> pasos por mm
+  let avance, red;
+  if (d.trans === 'cremallera') { avance = Math.PI * d.cMod * d.cZ; red = d.cRed; }
+  else if (d.trans === 'correa') { avance = d.bPaso * d.bZ; red = d.bRed; }
+  else { avance = d.tPaso * d.tEnt; red = d.tRed; }
+  const pasosVuelta = 200 * mic;
+  const ppmm = pasosVuelta * red / avance;
+  r.avance = avance; r.red = red; r.ppmm = ppmm; r.pasosVuelta = pasosVuelta;
+  r.resol = 1 / ppmm;
+  if (ppmm < 10) add('amarillo', `Solo ${ppmm.toFixed(2)} pasos por mm (cada paso mueve ${(1 / ppmm).toFixed(2)} mm). Para más precisión suba los micropasos o ponga una reducción.`);
+  else add('verde', `${ppmm.toFixed(2)} pasos por mm: cada paso mueve ${(1 / ppmm).toFixed(3)} mm.`);
+
+  // --- velocidad
+  const vmm = d.vel * 1000 / 60;
+  const rps = vmm / avance * red;
+  const rpsMax = V / (2 * (d.mL / 1000) * d.dA * 200);
+  const freq = vmm * ppmm;
+  r.rpm = rps * 60; r.rpmMax = rpsMax * 60; r.freq = freq;
+  if (rps > rpsMax) add('rojo', `A ${d.vel} m/min el motor tendría que girar ${(rps * 60).toFixed(0)} rpm, pero con ${V} V solo da unas ${(rpsMax * 60).toFixed(0)} rpm con fuerza: perderá pasos. Baje la velocidad o suba el voltaje.`);
+  else if (rps > 0.7 * rpsMax) add('amarillo', `A ${d.vel} m/min el motor gira ${(rps * 60).toFixed(0)} rpm, cerca de su límite (${(rpsMax * 60).toFixed(0)} rpm). Puede perder pasos con aceleraciones fuertes.`);
+  else add('verde', `A ${d.vel} m/min el motor gira ${(rps * 60).toFixed(0)} rpm; tiene fuerza hasta unas ${(rpsMax * 60).toFixed(0)} rpm.`);
+  if (rps * 60 > 300 && rps * 60 < 900) add('amarillo', 'Esa velocidad cae en la zona donde estos motores suelen vibrar (300–900 rpm). Si suena feo o pierde pasos, cambie un poco la velocidad.');
+  if (freq > d.ctrl) add('rojo', `Hacen falta ${(freq / 1000).toFixed(1)} kHz de pulsos y el controlador da ${(d.ctrl / 1000).toFixed(0)} kHz. Baje micropasos o velocidad.`);
+  else if (freq > 0.8 * d.ctrl) add('amarillo', `Pulsos: ${(freq / 1000).toFixed(1)} kHz, cerca del límite del controlador (${(d.ctrl / 1000).toFixed(0)} kHz).`);
+
+  // --- fuerza (solo cremallera y correa)
+  if (d.trans !== 'tornillo') {
+    const radio = avance / (2 * Math.PI) / 1000; // m
+    const F = d.mT > 0 ? d.mT * red / radio : NaN;
+    r.fuerza = F;
+  }
+
+  // --- cables y fusibles
+  r.cableF = cableQueAguanta(Inec, d.lF, V);
+  r.cableM = cableQueAguanta(d.dA, d.lM, V);
+  if (d.lM > 5) add('amarillo', `Cable de motor de ${d.lM} m: use cable blindado y aléjelo del cable de la antorcha del plasma.`);
+  const fus = (2 / 3) * d.dA / 0.75;
+  r.fusDriver = [1, 2, 3, 4, 5, 6.3, 8].find(x => x >= fus) || 10;
+  r.fusFuente = [3, 4, 5, 6.3, 8, 10, 12, 15, 20, 25, 30].find(x => x >= Imarg) || 40;
+  const potencia = sug ? sug.a * V : r.W;
+  r.Ired = potencia / (120 * 0.85 * 0.6);
+
+  // --- nivel general
+  const nivel = msg.some(m => m.nivel === 'rojo') ? 'rojo' : msg.some(m => m.nivel === 'amarillo') ? 'amarillo' : 'verde';
+  return { msg, r, nivel };
+}
+
+/* ===== INTERFAZ ===== */
+const $ = id => document.getElementById(id);
+const f1 = (x, n = 1) => Number.isFinite(x) ? x.toLocaleString('es-CO', { minimumFractionDigits: n, maximumFractionDigits: n }) : '—';
+
+function leer() {
+  return {
+    mA: num($('m-a').value), mL: num($('m-l').value), mT: num($('m-t').value), nMot: num($('n-mot').value),
+    driver: $('driver').value, dA: num($('d-a').value), micro: parseInt($('micro').value, 10),
+    V: parseInt($('volt').value, 10), fA: num($('f-a').value),
+    trans: $('trans').value,
+    cMod: num($('c-mod').value), cZ: num($('c-z').value), cRed: num($('c-red').value),
+    bPaso: num($('b-paso').value), bZ: num($('b-z').value), bRed: num($('b-red').value),
+    tPaso: num($('t-paso').value), tEnt: num($('t-ent').value), tRed: num($('t-red').value),
+    vel: num($('vel').value), ctrl: parseInt($('ctrl').value, 10), lF: num($('l-f').value), lM: num($('l-m').value)
+  };
+}
+
+function fila(titulo, valor, cuenta) {
+  return `<tr><th>${titulo}</th><td><b>${valor}</b>${cuenta ? `<span class="cuenta">${cuenta}</span>` : ''}</td></tr>`;
+}
+
+function pintar() {
+  const d = leer();
+  const { msg, r, nivel } = calcular(d);
+  const textos = { rojo: '🔴 Hay que corregir algo antes de encender', amarillo: '🟡 Funciona, pero revise los avisos', verde: '🟢 La combinación funciona' };
+  $('resumen').className = 'resumen ' + nivel;
+  $('resumen').textContent = textos[nivel];
+  const orden = { rojo: 0, amarillo: 1, verde: 2 };
+  $('semaforo').innerHTML = msg.slice().sort((a, b) => orden[a.nivel] - orden[b.nivel])
+    .map(m => `<li class="${m.nivel}"><span>${m.texto}</span></li>`).join('');
+  if (!Number.isFinite(r.ppmm)) { $('tabla').innerHTML = ''; $('tabla-micro').innerHTML = ''; return; }
+  let h = '';
+  h += fila('Pasos por mm (Mach3: «Steps per»)', f1(r.ppmm, 3), `200 × ${d.micro} micropasos × ${f1(r.red, 2)} ÷ ${f1(r.avance, 2)} mm por vuelta`);
+  h += fila('Avance por vuelta del motor', f1(r.avance / r.red, 2) + ' mm', d.trans === 'cremallera' ? `π × módulo ${d.cMod} × ${d.cZ} dientes ÷ reducción` : '');
+  h += fila('Interruptores del driver', `${d.micro} micropasos = ${r.pasosVuelta} pulsos por vuelta · ${f1(d.dA, 1)} A`, 'Busque en la tabla impresa en el driver la combinación de interruptores');
+  h += fila('Fuente necesaria', `${f1(r.Imarg, 1)} A a ${d.V} V (${f1(r.W, 0)} W)`, `2/3 × ${f1(d.dA, 1)} A × ${d.nMot} motores + 0,5 A = ${f1(r.Inec, 1)} A; más 30 % de margen`);
+  h += fila('Fuente sugerida', r.fuenteSug ? `Mean Well ${r.fuenteSug.n} (${f1(r.fuenteSug.a, 1)} A)` : 'No hay una LRS que alcance a este voltaje', '');
+  h += fila('Velocidad del motor', `${f1(r.rpm, 0)} rpm (límite con fuerza ≈ ${f1(r.rpmMax, 0)} rpm)`, `Pulsos: ${f1(r.freq / 1000, 1)} kHz`);
+  if (Number.isFinite(r.fuerza)) h += fila('Empuje de cada motor (quieto)', `${f1(r.fuerza, 0)} N ≈ ${f1(r.fuerza / 9.81, 1)} kg-fuerza`, 'Andando rápido el motor tiene menos fuerza; use la mitad para calcular');
+  h += fila('Cable fuente → drivers', `${r.cableF.awg} AWG (${f1(r.cableF.mm2, 2)} mm²)`, `Caída: ${f1(r.cableF.caida, 2)} V de ${d.V} V`);
+  h += fila('Cable driver → motor', `${r.cableM.awg} AWG (${f1(r.cableM.mm2, 2)} mm²), 4 hilos blindado`, `Caída: ${f1(r.cableM.caida, 2)} V`);
+  h += fila('Fusible por driver', `${f1(r.fusDriver, 1)} A`, 'Protege el cable; el driver se quema más rápido que un fusible');
+  h += fila('Fusible a la salida de la fuente', `${f1(r.fusFuente, 1)} A`, '');
+  h += fila('Lado de 120 V', `toma ≈ ${f1(r.Ired, 1)} A · cable mínimo 14 AWG`, 'Breaker de curva lenta (la fuente da un golpe al encender). Lo confirma el electricista.');
+  $('tabla').innerHTML = h;
+  let m = '<tr><th>Micropasos</th><td><b>Fuerza de cada micropaso · pasos por mm</b></td></tr>';
+  for (const n of [1, 2, 4, 8, 16]) {
+    const p = 200 * n * r.red / r.avance;
+    m += `<tr${n === d.micro ? ' style="background:var(--bg)"' : ''}><th>${n === 1 ? 'Paso completo' : '1/' + n}</th><td>${f1(Math.sin(Math.PI / 2 / n) * 100, 1)} % · ${f1(p, 2)} pasos/mm</td></tr>`;
+  }
+  $('tabla-micro').innerHTML = m;
+}
+
+function ponerMotor() {
+  const m = MOTORES[$('motor').value];
+  if (m.a !== null) { $('m-a').value = String(m.a).replace('.', ','); $('m-l').value = String(m.l).replace('.', ','); $('m-t').value = String(m.t).replace('.', ','); }
+}
+
+function verTrans() {
+  const t = $('trans').value;
+  $('g-crem').classList.toggle('oculto', t !== 'cremallera');
+  $('g-corr').classList.toggle('oculto', t !== 'correa');
+  $('g-torn').classList.toggle('oculto', t !== 'tornillo');
+}
+
+function referencia() {
+  $('motor').value = '23HS22-2804S'; ponerMotor();
+  $('n-mot').value = '3'; $('driver').value = 'TB6600'; $('d-a').value = '2,5'; $('micro').value = '8';
+  $('volt').value = '24'; $('f-a').value = ''; $('trans').value = 'cremallera';
+  $('c-mod').value = '1'; $('c-z').value = '20'; $('c-red').value = '1';
+  $('vel').value = '10'; $('ctrl').value = '25000'; $('l-f').value = '1,5'; $('l-m').value = '4';
+  verTrans(); pintar();
+}
+
+if (typeof document !== 'undefined' && document.getElementById('motor')) {
+  $('motor').innerHTML = Object.entries(MOTORES).map(([k, m]) => `<option value="${k}">${m.nombre}</option>`).join('');
+  $('motor').addEventListener('change', () => { ponerMotor(); pintar(); });
+  $('trans').addEventListener('change', () => { verTrans(); pintar(); });
+  $('btn-ref').addEventListener('click', referencia);
+  document.querySelectorAll('input, select').forEach(e => e.addEventListener('input', pintar));
+  referencia();
+}
+</script>
+</body>
+</html>
