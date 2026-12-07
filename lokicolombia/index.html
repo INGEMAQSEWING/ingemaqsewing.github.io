@@ -7,8 +7,8 @@
 <title>LOKI Colombia</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 35%,#24252b 0%,#16171b 55%,#0d0e11 100%);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:32px 18px}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 35%,#24252b 0%,#16171b 55%,#0d0e11 100%);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:32px 18px}
 main{width:100%;max-width:560px;text-align:center}
 .logo{width:min(250px,60vw);height:auto;display:block;margin:0 auto}
 .raya{width:56px;height:4px;border-radius:2px;background:#e3262f;margin:26px auto 28px}
@@ -58,7 +58,7 @@ button.entrar:disabled{opacity:.6;cursor:wait}
 </main>
 <script>
 {
-const D = {"s": "qjbETJh1/YZhKhOlDKCdXw==", "i": "zd4hY8mAmU5QVoqO", "c": "qMeewX+s7dFUD4r1VB3uWwmKQJUL0dIce7YanCE969F/tcFG0NT/R3nsunIokTb49BnxUSo/XgTLvi0fVuP9drM=", "n": 250000};
+const D = {"s": "9BUaFY/tWWpUn8Jjsy6e/w==", "i": "EaCBFpxNpRxuTZun", "c": "8IOTIN5WXujPmTF73doRMUj+uSUIYpnp65CbBGbYbcAFoXevyVpii3leomUocwY0vSqW/84UzovY9pq1UeQ63tg=", "n": 250000};
 const $ = (id) => document.getElementById(id);
 const deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 async function abrir(usuario, clave) {
